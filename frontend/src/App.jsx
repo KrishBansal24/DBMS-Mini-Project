@@ -12,7 +12,7 @@ function App() {
     <div className="app-shell">
       <header className="hero">
         <h1>University Management System</h1>
-        <p>Oracle DB powered full-stack mini project</p>
+        <p>MySQL powered full-stack mini project</p>
       </header>
       <NavBar />
       <main className="content-wrap">

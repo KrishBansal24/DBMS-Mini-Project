@@ -65,6 +65,25 @@ function Dashboard() {
     }
   }
 
+  async function deleteSchema() {
+    setMessage("");
+    setError("");
+
+    const confirmed = window.confirm("This will delete all tables and data. Continue?");
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await api.delete("/setup/drop-schema");
+      setMessage("Schema deleted successfully.");
+      setDepartments([]);
+      setCourses([]);
+    } catch (deleteErr) {
+      setError(deleteErr.response?.data?.message || "Schema delete failed");
+    }
+  }
+
   async function addDepartment(event) {
     event.preventDefault();
     setMessage("");
@@ -120,6 +139,9 @@ function Dashboard() {
           </button>
           <button className="btn secondary" onClick={seedSampleData} type="button">
             Insert Sample Data
+          </button>
+          <button className="btn danger" onClick={deleteSchema} type="button">
+            Delete Schema
           </button>
         </div>
         <MessageBanner type="success" message={message} />

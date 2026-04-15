@@ -1,4 +1,3 @@
-const oracledb = require("oracledb");
 const { executeQuery } = require("../utils/query");
 
 async function addStudent(req, res, next) {
@@ -10,23 +9,14 @@ async function addStudent(req, res, next) {
     }
 
     const result = await executeQuery(
-      `INSERT INTO Student (Name, Year, Contact_No, Address, Dept_ID)
-       VALUES (:name, :year, :contactNo, :address, :deptId)
-       RETURNING Student_ID INTO :studentId`,
-      {
-        name,
-        year: Number(year),
-        contactNo: contactNo || null,
-        address: address || null,
-        deptId: Number(deptId),
-        studentId: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
-      }
+      "INSERT INTO Student (Name, Year, Contact_No, Address, Dept_ID) VALUES (?, ?, ?, ?, ?)",
+      [name, Number(year), contactNo || null, address || null, Number(deptId)]
     );
 
     res.status(201).json({
       success: true,
       message: "Student added successfully",
-      studentId: result.outBinds.studentId[0]
+      studentId: result.insertId
     });
   } catch (error) {
     next(error);
@@ -36,16 +26,16 @@ async function addStudent(req, res, next) {
 async function getStudents(req, res, next) {
   try {
     const result = await executeQuery(
-      `SELECT s.Student_ID,
-              s.Name,
-              s.Year,
-              s.Contact_No,
-              s.Address,
-              s.Dept_ID,
-              d.Dept_Name
-       FROM Student s
-       JOIN Department d ON s.Dept_ID = d.Dept_ID
-       ORDER BY s.Student_ID`
+            `SELECT s.Student_ID AS STUDENT_ID,
+              s.Name AS NAME,
+              s.Year AS YEAR,
+              s.Contact_No AS CONTACT_NO,
+              s.Address AS ADDRESS,
+              s.Dept_ID AS DEPT_ID,
+              d.Dept_Name AS DEPT_NAME
+             FROM Student s
+             JOIN Department d ON s.Dept_ID = d.Dept_ID
+             ORDER BY s.Student_ID`
     );
 
     res.json({ success: true, data: result.rows });
@@ -61,20 +51,13 @@ async function updateStudent(req, res, next) {
 
     const result = await executeQuery(
       `UPDATE Student
-       SET Name = :name,
-           Year = :year,
-           Contact_No = :contactNo,
-           Address = :address,
-           Dept_ID = :deptId
-       WHERE Student_ID = :id`,
-      {
-        id: Number(id),
-        name,
-        year: Number(year),
-        contactNo: contactNo || null,
-        address: address || null,
-        deptId: Number(deptId)
-      }
+       SET Name = ?,
+           Year = ?,
+           Contact_No = ?,
+           Address = ?,
+           Dept_ID = ?
+       WHERE Student_ID = ?`,
+      [name, Number(year), contactNo || null, address || null, Number(deptId), Number(id)]
     );
 
     if (result.rowsAffected === 0) {
@@ -92,8 +75,8 @@ async function deleteStudent(req, res, next) {
     const { id } = req.params;
 
     const result = await executeQuery(
-      "DELETE FROM Student WHERE Student_ID = :id",
-      { id: Number(id) }
+      "DELETE FROM Student WHERE Student_ID = ?",
+      [Number(id)]
     );
 
     if (result.rowsAffected === 0) {

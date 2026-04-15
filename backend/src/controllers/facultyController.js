@@ -1,4 +1,3 @@
-const oracledb = require("oracledb");
 const { executeQuery } = require("../utils/query");
 
 async function addFaculty(req, res, next) {
@@ -10,24 +9,14 @@ async function addFaculty(req, res, next) {
     }
 
     const result = await executeQuery(
-      `INSERT INTO Faculty (Name, Designation, Qualification, Address, Contact_No, College_ID)
-       VALUES (:name, :designation, :qualification, :address, :contactNo, :collegeId)
-       RETURNING Faculty_ID INTO :facultyId`,
-      {
-        name,
-        designation,
-        qualification: qualification || null,
-        address: address || null,
-        contactNo: contactNo || null,
-        collegeId: Number(collegeId),
-        facultyId: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
-      }
+      "INSERT INTO Faculty (Name, Designation, Qualification, Address, Contact_No, College_ID) VALUES (?, ?, ?, ?, ?, ?)",
+      [name, designation, qualification || null, address || null, contactNo || null, Number(collegeId)]
     );
 
     res.status(201).json({
       success: true,
       message: "Faculty added successfully",
-      facultyId: result.outBinds.facultyId[0]
+      facultyId: result.insertId
     });
   } catch (error) {
     next(error);
@@ -37,14 +26,14 @@ async function addFaculty(req, res, next) {
 async function getFaculty(req, res, next) {
   try {
     const result = await executeQuery(
-      `SELECT f.Faculty_ID,
-              f.Name,
-              f.Designation,
-              f.Qualification,
-              f.Address,
-              f.Contact_No,
-              f.College_ID,
-              c.Name AS College_Name
+            `SELECT f.Faculty_ID AS FACULTY_ID,
+              f.Name AS NAME,
+              f.Designation AS DESIGNATION,
+              f.Qualification AS QUALIFICATION,
+              f.Address AS ADDRESS,
+              f.Contact_No AS CONTACT_NO,
+              f.College_ID AS COLLEGE_ID,
+              c.Name AS COLLEGE_NAME
        FROM Faculty f
        JOIN College c ON f.College_ID = c.College_ID
        ORDER BY f.Faculty_ID`

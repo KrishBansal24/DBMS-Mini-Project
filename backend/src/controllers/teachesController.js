@@ -10,11 +10,8 @@ async function assignFacultyToCourse(req, res, next) {
 
     await executeQuery(
       `INSERT INTO Teaches (Faculty_ID, Course_ID)
-       VALUES (:facultyId, :courseId)`,
-      {
-        facultyId: Number(facultyId),
-        courseId: Number(courseId)
-      }
+       VALUES (?, ?)`,
+      [Number(facultyId), Number(courseId)]
     );
 
     res.status(201).json({ success: true, message: "Faculty assigned to course successfully" });
@@ -26,10 +23,10 @@ async function assignFacultyToCourse(req, res, next) {
 async function getTeachingAssignments(req, res, next) {
   try {
     const result = await executeQuery(
-      `SELECT t.Faculty_ID,
-              f.Name AS Faculty_Name,
-              t.Course_ID,
-              c.Course_Title
+            `SELECT t.Faculty_ID AS FACULTY_ID,
+              f.Name AS FACULTY_NAME,
+              t.Course_ID AS COURSE_ID,
+              c.Course_Title AS COURSE_TITLE
        FROM Teaches t
        JOIN Faculty f ON t.Faculty_ID = f.Faculty_ID
        JOIN Course c ON t.Course_ID = c.Course_ID

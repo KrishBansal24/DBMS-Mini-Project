@@ -1,4 +1,3 @@
-const oracledb = require("oracledb");
 const { executeQuery } = require("../utils/query");
 
 async function addProgressReport(req, res, next) {
@@ -10,22 +9,14 @@ async function addProgressReport(req, res, next) {
     }
 
     const result = await executeQuery(
-      `INSERT INTO Progress_Report (Year, Grade, Rank, Student_ID)
-       VALUES (:year, :grade, :rank, :studentId)
-       RETURNING Report_ID INTO :reportId`,
-      {
-        year: Number(year),
-        grade,
-        rank: rank ? Number(rank) : null,
-        studentId: Number(studentId),
-        reportId: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
-      }
+      "INSERT INTO Progress_Report (Year, Grade, Student_Rank, Student_ID) VALUES (?, ?, ?, ?)",
+      [Number(year), grade, rank ? Number(rank) : null, Number(studentId)]
     );
 
     res.status(201).json({
       success: true,
       message: "Progress report added successfully",
-      reportId: result.outBinds.reportId[0]
+      reportId: result.insertId
     });
   } catch (error) {
     next(error);
@@ -35,18 +26,23 @@ async function addProgressReport(req, res, next) {
 async function getProgressReports(req, res, next) {
   try {
     const result = await executeQuery(
-      `SELECT p.Report_ID,
-              p.Year,
-              p.Grade,
-              p.Rank,
-              p.Student_ID,
-              s.Name AS Student_Name
+      `SELECT p.Report_ID AS REPORT_ID,
+              p.Year AS YEAR,
+              p.Grade AS GRADE,
+              p.Student_Rank AS STUDENT_RANK,
+              p.Student_ID AS STUDENT_ID,
+              s.Name AS STUDENT_NAME
        FROM Progress_Report p
        JOIN Student s ON p.Student_ID = s.Student_ID
        ORDER BY p.Report_ID`
     );
 
-    res.json({ success: true, data: result.rows });
+    const data = result.rows.map((row) => ({
+      ...row,
+      RANK: row.STUDENT_RANK
+    }));
+
+    res.json({ success: true, data });
   } catch (error) {
     next(error);
   }

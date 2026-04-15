@@ -1,4 +1,3 @@
-const oracledb = require("oracledb");
 const { executeQuery } = require("../utils/query");
 
 async function addDepartment(req, res, next) {
@@ -10,22 +9,14 @@ async function addDepartment(req, res, next) {
     }
 
     const result = await executeQuery(
-      `INSERT INTO Department (Dept_Name, Contact_No, HOD, College_ID)
-       VALUES (:deptName, :contactNo, :hod, :collegeId)
-       RETURNING Dept_ID INTO :deptId`,
-      {
-        deptName,
-        contactNo: contactNo || null,
-        hod: hod || null,
-        collegeId: Number(collegeId),
-        deptId: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
-      }
+      "INSERT INTO Department (Dept_Name, Contact_No, HOD, College_ID) VALUES (?, ?, ?, ?)",
+      [deptName, contactNo || null, hod || null, Number(collegeId)]
     );
 
     res.status(201).json({
       success: true,
       message: "Department added successfully",
-      deptId: result.outBinds.deptId[0]
+      deptId: result.insertId
     });
   } catch (error) {
     next(error);
@@ -35,12 +26,12 @@ async function addDepartment(req, res, next) {
 async function getDepartments(req, res, next) {
   try {
     const result = await executeQuery(
-      `SELECT d.Dept_ID,
-              d.Dept_Name,
-              d.Contact_No,
-              d.HOD,
-              d.College_ID,
-              c.Name AS College_Name
+            `SELECT d.Dept_ID AS DEPT_ID,
+              d.Dept_Name AS DEPT_NAME,
+              d.Contact_No AS CONTACT_NO,
+              d.HOD AS HOD,
+              d.College_ID AS COLLEGE_ID,
+              c.Name AS COLLEGE_NAME
        FROM Department d
        JOIN College c ON d.College_ID = c.College_ID
        ORDER BY d.Dept_ID`

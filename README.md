@@ -1,7 +1,7 @@
 # University Management System (DBMS Mini Project)
 
 A beginner-friendly full-stack DBMS mini project using:
-- Oracle FreeSQL (Oracle Database)
+- MySQL Database
 - Node.js + Express backend
 - React + Vite frontend
 
@@ -66,7 +66,7 @@ DBMS Mini Project/
 
 ## 2) SQL Table Creation Script
 
-The complete Oracle SQL schema is available in:
+The complete MySQL SQL schema is available in:
 - `database/schema.sql`
 
 It includes all required entities:
@@ -85,10 +85,82 @@ And includes:
 - Check constraints
 - Unique constraint on college name
 
-## 3) Backend (Node.js + Express + oracledb)
+## 3) ER Diagram
+
+```mermaid
+erDiagram
+  COLLEGE ||--o{ COLLEGE_CONTACT : has
+  COLLEGE ||--o{ DEPARTMENT : contains
+  COLLEGE ||--o{ FACULTY : employs
+  DEPARTMENT ||--o{ COURSE : offers
+  DEPARTMENT ||--o{ STUDENT : has
+  STUDENT ||--o{ PROGRESS_REPORT : receives
+  FACULTY ||--o{ TEACHES : assigned
+  COURSE ||--o{ TEACHES : taught_in
+
+  COLLEGE {
+    INT College_ID PK
+    VARCHAR Name
+    VARCHAR Address
+  }
+
+  COLLEGE_CONTACT {
+    VARCHAR Contact_No PK
+    INT College_ID PK, FK
+  }
+
+  DEPARTMENT {
+    INT Dept_ID PK
+    VARCHAR Dept_Name
+    VARCHAR Contact_No
+    VARCHAR HOD
+    INT College_ID FK
+  }
+
+  COURSE {
+    INT Course_ID PK
+    VARCHAR Course_Title
+    TINYINT Year
+    INT Dept_ID FK
+  }
+
+  FACULTY {
+    INT Faculty_ID PK
+    VARCHAR Name
+    VARCHAR Designation
+    VARCHAR Qualification
+    VARCHAR Address
+    VARCHAR Contact_No
+    INT College_ID FK
+  }
+
+  STUDENT {
+    INT Student_ID PK
+    VARCHAR Name
+    TINYINT Year
+    VARCHAR Contact_No
+    VARCHAR Address
+    INT Dept_ID FK
+  }
+
+  PROGRESS_REPORT {
+    INT Report_ID PK
+    TINYINT Year
+    VARCHAR Grade
+    INT Student_Rank
+    INT Student_ID FK
+  }
+
+  TEACHES {
+    INT Faculty_ID PK, FK
+    INT Course_ID PK, FK
+  }
+```
+
+## 4) Backend (Node.js + Express + mysql2)
 
 ### Features implemented
-- Oracle connection pool with environment variables
+- MySQL connection pool with environment variables
 - Modular architecture (config, controllers, routes, middleware, utils)
 - REST APIs for required operations
 - Async/await throughout
@@ -105,20 +177,20 @@ And includes:
    ```
 3. Create `.env` from `.env.example` and fill values:
    ```env
-   PORT=5000
-   ORACLE_USER=your_username
-   ORACLE_PASSWORD=your_password
-   ORACLE_CONNECTION_STRING=localhost/FREEPDB1
-   ORACLE_POOL_MIN=1
-   ORACLE_POOL_MAX=5
-   ORACLE_POOL_INCREMENT=1
+  PORT=5001
+  MYSQL_HOST=localhost
+  MYSQL_PORT=3306
+  MYSQL_USER=root
+  MYSQL_PASSWORD=your_mysql_password
+  MYSQL_DATABASE=university_management
+  MYSQL_POOL_LIMIT=10
    ```
 4. Run backend:
    ```bash
    npm run dev
    ```
 
-## 4) Frontend (React + Vite)
+## 5) Frontend (React + Vite)
 
 ### Features implemented
 - Pages:
@@ -147,14 +219,15 @@ And includes:
 4. Open browser:
    - `http://localhost:5173`
 
-## 5) Oracle FreeSQL Connection Notes
+## 6) MySQL Connection Notes
 
-- Ensure Oracle database is running and accessible.
-- Use valid Oracle service in `ORACLE_CONNECTION_STRING` (example: `localhost/FREEPDB1`).
-- Install Oracle Instant Client if your machine setup requires it for `oracledb`.
+- Ensure MySQL Server is running and accessible.
+- Database is created automatically by backend on startup if it does not exist.
+- MySQL user must have `CREATE DATABASE` privilege for automatic creation.
+- Update backend `.env` with your MySQL username/password and database name.
 - Keep backend running before starting frontend.
 
-## 6) API Endpoints (with Purpose)
+## 7) API Endpoints (with Purpose)
 
 ### Health
 - `GET /api/health` → API status check
@@ -162,6 +235,7 @@ And includes:
 ### Schema + Sample Data
 - `POST /api/setup/init-schema` → Creates all required tables from schema script programmatically
 - `POST /api/setup/seed-sample` → Inserts sample data programmatically
+- `DELETE /api/setup/drop-schema` → Deletes all project tables and data
 
 ### Students
 - `POST /api/students` → Add student
@@ -189,7 +263,7 @@ And includes:
 - `POST /api/teaches/assign` → Assign faculty to course
 - `GET /api/teaches` → View assignments
 
-## 7) Recommended Usage Flow
+## 8) Recommended Usage Flow
 
 1. Start backend and frontend.
 2. Open Dashboard page.
@@ -197,4 +271,4 @@ And includes:
 4. Click **Insert Sample Data**.
 5. Use other pages to perform CRUD and assignments.
 
-This ensures data flows correctly from UI -> backend -> Oracle DB.
+This ensures data flows correctly from UI -> backend -> MySQL DB.
