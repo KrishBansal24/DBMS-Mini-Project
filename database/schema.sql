@@ -1,5 +1,4 @@
--- University Management System Schema (MySQL 8+)
--- Run this script once to create all tables.
+-- University Management System Schema.
 
 CREATE TABLE College (
   College_ID INT AUTO_INCREMENT PRIMARY KEY,
