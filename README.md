@@ -176,7 +176,7 @@ erDiagram
    npm install
    ```
 3. Create `.env` from `.env.example` and fill values:
-   ```env
+  ```env
   PORT=5001
   MYSQL_HOST=localhost
   MYSQL_PORT=3306
@@ -184,7 +184,7 @@ erDiagram
   MYSQL_PASSWORD=your_mysql_password
   MYSQL_DATABASE=university_management
   MYSQL_POOL_LIMIT=10
-   ```
+  ```
 4. Run backend:
    ```bash
    npm run dev
