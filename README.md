@@ -263,7 +263,27 @@ erDiagram
 - `POST /api/teaches/assign` → Assign faculty to course
 - `GET /api/teaches` → View assignments
 
-## 8) Recommended Usage Flow
+## 8) Documentation Links
+
+- Documentation index:
+  - [documentation/documentation_index.md](documentation/documentation_index.md)
+
+- Detailed constraints reference:
+  - [documentation/constraints_details.md](documentation/constraints_details.md)
+
+- Runtime query reference (other than schema):
+  - [database/other_queries.sql](database/other_queries.sql)
+
+- Table mapping image:
+  - [documentation/images/table_mapping.png](documentation/images/table_mapping.png)
+
+- ER diagram image:
+  - [documentation/images/er_diagram.png](documentation/images/er_diagram.png)
+
+- Project document:
+  - [documentation/DBMS Mini Project Document.docx](documentation/DBMS%20Mini%20Project%20Document.docx)
+
+## 9) Recommended Usage Flow
 
 1. Start backend and frontend.
 2. Open Dashboard page.
